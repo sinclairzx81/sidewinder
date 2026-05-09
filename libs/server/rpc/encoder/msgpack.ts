@@ -30,7 +30,7 @@ import { Encoder } from './encoder'
 import * as msgpack from '@msgpack/msgpack'
 
 export class MsgPackEncoder implements Encoder {
-  public encode<T = any>(data: T): Uint8Array {
+  public encode<T = any>(data: T): Uint8Array<ArrayBuffer> {
     return msgpack.encode(data)
   }
   public decode<T = any>(data: Uint8Array): T {

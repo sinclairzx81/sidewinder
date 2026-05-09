@@ -43,7 +43,10 @@ export class MemoryReceiver<T extends TSchema> implements Receiver<Static<T>> {
   readonly #channel: Channel<Static<T>>
   readonly #handle: SenderHandle
 
-  constructor(private readonly schema: T, private readonly channel: string) {
+  constructor(
+    private readonly schema: T,
+    private readonly channel: string,
+  ) {
     this.#validator = new Validator(this.schema)
     this.#channel = new Channel()
     this.#handle = MemoryChannels.register(this.channel, this.#channel)

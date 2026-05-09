@@ -1,7 +1,6 @@
-import type { MongoClient, Db } from 'mongodb'
-
-const mongo_mock = require('mongo-mock')
-mongo_mock.max_delay = 5
+import type { Db } from 'mongodb'
+import { MongoClient } from 'mongodb'
+import { MongoMemoryServer } from 'mongodb-memory-server'
 
 // -------------------------------------------------------------
 // Db Resolver: Resolves a unique database each pass
@@ -9,14 +8,16 @@ mongo_mock.max_delay = 5
 
 export function db(callback: (db: Db) => Promise<void> | void) {
   return async () => {
-    const client = new mongo_mock.MongoClient()
-    const db = await client.connect(`mongodb://localhost:27017/${mongo_mock.ObjectId().toHexString()}`)
+    const mongod = await MongoMemoryServer.create()
+    const uri = mongod.getUri()
+
+    const client = new MongoClient(uri)
+    const db = (await client.connect()).db()
     try {
       await callback(db)
-      await db.close()
-    } catch (error) {
-      await db.close()
-      throw error
+    } finally {
+      await client.close()
+      await mongod.stop()
     }
   }
 }
@@ -54,7 +55,7 @@ const Schema = Type.Database({
 export function database(callback: (db: MongoDatabase<typeof Schema>) => Promise<void> | void) {
   return async () =>
     db(async (db) => {
-      const database: any = new MongoDatabase(Schema, db)
+      const database = new MongoDatabase(Schema, db)
       await callback(database)
     })()
 }

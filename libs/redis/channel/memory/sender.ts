@@ -41,7 +41,10 @@ export class MemorySender<T extends TSchema> implements SyncSender<Static<T>> {
   readonly #validator: Validator<T>
   #closed: boolean
 
-  constructor(private readonly schema: T, private readonly channel: string) {
+  constructor(
+    private readonly schema: T,
+    private readonly channel: string,
+  ) {
     this.#validator = new Validator(this.schema)
     this.#closed = false
   }

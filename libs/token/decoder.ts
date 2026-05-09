@@ -45,7 +45,10 @@ export class TokenDecoderVerifyError extends Error {
 }
 
 export class TokenDecoderTypeError extends Error {
-  constructor(public readonly errors: any[], errorText: string) {
+  constructor(
+    public readonly errors: any[],
+    errorText: string,
+  ) {
     super(`TokenDecoder: Decoded data failed to type check. ${errorText}`)
   }
 }
@@ -57,7 +60,11 @@ export interface TokenDecoderOptions {
 export class TokenDecoder<Claims extends TObject | TUnion<TObject[]>> {
   private readonly tokenValidator: Validator<Claims>
 
-  constructor(private readonly schema: Claims, private readonly publicKey: string, private readonly options: TokenDecoderOptions = { useEncryption: false }) {
+  constructor(
+    private readonly schema: Claims,
+    private readonly publicKey: string,
+    private readonly options: TokenDecoderOptions = { useEncryption: false },
+  ) {
     this.publicKey = Format.key(this.publicKey)
     this.tokenValidator = new Validator(this.schema)
   }

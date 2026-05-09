@@ -50,9 +50,12 @@ export class Pattern {
   public match(pathname: string): Record<string, string> | undefined {
     const match = pathname.match(this.regex)
     if (!match) return undefined
-    return this.params.reduce((acc, param, index) => {
-      return { ...acc, [param]: match[index + 1] }
-    }, {} as Record<string, string>)
+    return this.params.reduce(
+      (acc, param, index) => {
+        return { ...acc, [param]: match[index + 1] }
+      },
+      {} as Record<string, string>,
+    )
   }
 
   private consumeValid(chars: string[]) {

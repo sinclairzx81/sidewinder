@@ -91,7 +91,11 @@ export class WebSocketClient<Contract extends TContract> {
   private readonly barrier: Barrier
   private closed: boolean
 
-  constructor(private readonly contract: Contract, private readonly endpoint: string, options: Partial<WebSocketClientOptions> = {}) {
+  constructor(
+    private readonly contract: Contract,
+    private readonly endpoint: string,
+    options: Partial<WebSocketClientOptions> = {},
+  ) {
     this.options = defaultClientOptions(options)
     this.onConnectCallback = () => {}
     this.onErrorCallback = () => {}

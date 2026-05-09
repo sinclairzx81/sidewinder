@@ -64,7 +64,10 @@ export class WebSocketService<Contract extends TContract, Context extends TSchem
    * @param contract The contract this service should use.
    * @param context The context this service should use.
    */
-  constructor(private readonly contract: Contract, private readonly context: Context = Type.String() as any) {
+  constructor(
+    private readonly contract: Contract,
+    private readonly context: Context = Type.String() as any,
+  ) {
     this.#contextValidator = new Validator(this.context)
     this.#onAuthorizeCallback = (clientId: string) => clientId as any
     this.#onConnectCallback = () => {}

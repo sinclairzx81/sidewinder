@@ -42,7 +42,7 @@ export namespace Request {
     }
   }
 
-  export async function call(contract: TContract, endpoint: string, additionalHeaders: Record<string, string>, body: Uint8Array): Promise<Uint8Array> {
+  export async function call(contract: TContract, endpoint: string, additionalHeaders: Record<string, string>, body: Uint8Array<ArrayBuffer>): Promise<Uint8Array> {
     const requiredHeaders = createRequiredHeader(contract, body)
     const headers = { ...additionalHeaders, ...requiredHeaders }
     const response = await fetch(endpoint, { method: 'POST', body, headers })

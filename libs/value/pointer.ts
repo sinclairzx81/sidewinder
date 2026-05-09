@@ -27,13 +27,20 @@ THE SOFTWARE.
 ---------------------------------------------------------------------------*/
 
 export class ValuePointerRootSetError extends Error {
-  constructor(public readonly value: unknown, public readonly path: string, public readonly update: unknown) {
+  constructor(
+    public readonly value: unknown,
+    public readonly path: string,
+    public readonly update: unknown,
+  ) {
     super('ValuePointer: Cannot set root value')
   }
 }
 
 export class ValuePointerRootDeleteError extends Error {
-  constructor(public readonly value: unknown, public readonly path: string) {
+  constructor(
+    public readonly value: unknown,
+    public readonly path: string,
+  ) {
     super('ValuePointer: Cannot delete root value')
   }
 }

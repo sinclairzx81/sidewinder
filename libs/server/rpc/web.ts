@@ -41,7 +41,10 @@ import { Request } from './request'
 // --------------------------------------------------------------------------
 
 class PipelineResult<Value> {
-  constructor(private readonly _value?: Value, private readonly _error?: Error) {}
+  constructor(
+    private readonly _value?: Value,
+    private readonly _error?: Error,
+  ) {}
   public ok() {
     return this._error === undefined
   }
@@ -89,7 +92,10 @@ export class WebService<Contract extends TContract, Context extends TSchema = TS
    * @param contract The contract this service should use.
    * @param context The context this service should use.
    */
-  constructor(private readonly contract: Contract, private readonly context: Context = Type.String() as any) {
+  constructor(
+    private readonly contract: Contract,
+    private readonly context: Context = Type.String() as any,
+  ) {
     super()
     this.#contextValidator = new Validator(this.context)
     this.#onAuthorizeCallback = (clientId: string) => clientId as any

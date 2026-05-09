@@ -37,7 +37,11 @@ export class RestRequest {
   readonly #headers: Map<string, string>
   readonly #query: Map<string, string>
   readonly #params: Map<string, string>
-  constructor(private readonly request: IncomingMessage, params: Record<string, string>, public readonly clientId: string) {
+  constructor(
+    private readonly request: IncomingMessage,
+    params: Record<string, string>,
+    public readonly clientId: string,
+  ) {
     this.#ipAddress = this.#readIpAddress(request)
     this.#context = new Map<string, unknown>()
     this.#headers = this.#readHeaders(request)
@@ -89,12 +93,12 @@ export class RestRequest {
     return this.request.method
   }
   /** Reads the body of this request as a Uint8Array */
-  public async arrayBuffer(): Promise<Uint8Array> {
+  public async arrayBuffer(): Promise<Uint8Array<ArrayBuffer>> {
     if (this.request.method?.toLowerCase() === 'get') {
       throw new Error('Unable to read body from GET request')
     }
-    return new Promise<Uint8Array>((resolve, reject) => {
-      const buffers: Uint8Array[] = []
+    return new Promise<Uint8Array<ArrayBuffer>>((resolve, reject) => {
+      const buffers: Uint8Array<ArrayBuffer>[] = []
       this.request.on('data', (buffer) => buffers.push(buffer))
       this.request.on('error', (error) => reject(error))
       this.request.on('end', () => resolve(Buffer.concat(buffers)))

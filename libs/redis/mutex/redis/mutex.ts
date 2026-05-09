@@ -28,22 +28,25 @@ THE SOFTWARE.
 
 import { Cluster, Redis } from 'ioredis'
 import { Mutex, Lock, Lockable } from '@sidewinder/async'
-import * as Redlock from 'redlock'
-
-const RedlockConstructor = Redlock.default
+import { createRedlock, IoredisAdapter, LockHandle } from 'redlock-universal'
 
 // ------------------------------------------------------------------
 // Defaults
 // ------------------------------------------------------------------
-export function DefaultRedlockSettings(): Redlock.Settings {
+export interface RedlockSettings {
+  clockDriftFactor?: number
+  retryAttempts?: number
+  retryDelay?: number
+}
+
+export function DefaultRedlockSettings(): RedlockSettings {
   return {
-    driftFactor: 0.01,
-    retryCount: 10,
+    clockDriftFactor: 0.01,
+    retryAttempts: 10,
     retryDelay: 200,
-    retryJitter: 200,
-    automaticExtensionThreshold: 500,
   }
 }
+
 // ------------------------------------------------------------------
 // RedisMutexLockError
 // ------------------------------------------------------------------
@@ -52,6 +55,7 @@ export class RedisMutexLockError extends Error {
     super(message)
   }
 }
+
 // ------------------------------------------------------------------
 // RedisMutexOptions
 // ------------------------------------------------------------------
@@ -63,27 +67,37 @@ export interface RedisMutexOptions {
   /** If true will log lock & release errors to stdout */
   logError?: boolean
 }
+
 // ------------------------------------------------------------------
 // RedisMutex
 // ------------------------------------------------------------------
 export type RedisInstanceArray = Array<RedisInstance>
 export type RedisInstance = Redis | Cluster
 
-/** Creates a Redis mutex that issues temporal lifetime locks  */
+/** Creates a Redis mutex that issues temporal lifetime locks */
 export class RedisMutex implements Lockable {
   readonly #mutex: Mutex
-  readonly #redlock: InstanceType<typeof RedlockConstructor>
+  readonly #redlock: ReturnType<typeof createRedlock>
   readonly #options: RedisMutexOptions
 
-  constructor(redis: RedisInstanceArray, options: RedisMutexOptions, settings?: Redlock.Settings)
-  constructor(redis: RedisInstance, options: RedisMutexOptions, settings?: Redlock.Settings)
-  constructor(redis: RedisInstanceArray | RedisInstance, options: RedisMutexOptions, settings: Redlock.Settings = DefaultRedlockSettings()) {
+  constructor(redis: RedisInstanceArray, options: RedisMutexOptions, settings?: RedlockSettings)
+  constructor(redis: RedisInstance, options: RedisMutexOptions, settings?: RedlockSettings)
+  constructor(redis: RedisInstanceArray | RedisInstance, options: RedisMutexOptions, settings: RedlockSettings = DefaultRedlockSettings()) {
     this.#options = options
     this.#options.logError ?? false
     this.#mutex = new Mutex()
-    this.#redlock = new Redlock.default(Array.isArray(redis) ? redis : [redis], settings)
-    this.#redlock.on('error', (error) => this.#logError(error))
+
+    const instances = Array.isArray(redis) ? redis : [redis]
+    this.#redlock = createRedlock({
+      adapters: instances.map((r) => new IoredisAdapter(r)),
+      key: this.#resolveKey(),
+      ttl: options.lifetime,
+      retryAttempts: settings.retryAttempts,
+      retryDelay: settings.retryDelay,
+      clockDriftFactor: settings.clockDriftFactor,
+    })
   }
+
   // ----------------------------------------------------------------
   // Lock
   // ----------------------------------------------------------------
@@ -91,23 +105,25 @@ export class RedisMutex implements Lockable {
     const memlock = await this.#mutex.lock()
     const state = { released: false }
     try {
-      const redlock = await this.#redlock.acquire([this.#resolveKey()], this.#options.lifetime)
-      setTimeout(() => this.#releaseLocks(state, memlock, redlock), this.#options.lifetime)
-      return new Lock(() => this.#releaseLocks(state, memlock, redlock))
+      const handle = await this.#redlock.acquire()
+      setTimeout(() => this.#releaseLocks(state, memlock, handle), this.#options.lifetime)
+      return new Lock(() => this.#releaseLocks(state, memlock, handle))
     } catch (error) {
       memlock.dispose() // ensure disposed
       throw new RedisMutexLockError('Unable to acquire lock')
     }
   }
+
   // ----------------------------------------------------------------
   // Release Locks
   // ----------------------------------------------------------------
-  async #releaseLocks(state: { released: boolean }, memlock: Lock, redlock: Redlock.Lock) {
+  async #releaseLocks(state: { released: boolean }, memlock: Lock, handle: LockHandle) {
     if (state.released) return
     state.released = true
-    await redlock.release().catch((error) => this.#logError(error))
+    await this.#redlock.release(handle).catch((error) => this.#logError(error))
     memlock.dispose()
   }
+
   // ----------------------------------------------------------------
   // Logging
   // ----------------------------------------------------------------
@@ -115,6 +131,7 @@ export class RedisMutex implements Lockable {
     if (!this.#options.logError) return
     console.error(...args)
   }
+
   // ----------------------------------------------------------------
   // Resolve Key
   // ----------------------------------------------------------------

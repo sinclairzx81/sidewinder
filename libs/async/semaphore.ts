@@ -34,7 +34,10 @@ export interface SemaphoreAwaiter<T = any> {
 export class Semaphore {
   private readonly awaiters: Array<SemaphoreAwaiter>
   private running: number
-  constructor(private readonly concurrency: number = 1, private readonly delay: number = 0) {
+  constructor(
+    private readonly concurrency: number = 1,
+    private readonly delay: number = 0,
+  ) {
     this.awaiters = []
     this.running = 0
   }

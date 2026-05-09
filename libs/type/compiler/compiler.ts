@@ -43,7 +43,12 @@ export type CheckFunction = (value: unknown) => boolean
 // -------------------------------------------------------------------
 
 export class TypeCheck<T extends Types.TSchema> {
-  constructor(private readonly schema: T, private readonly references: Types.TSchema[], private readonly checkFunc: CheckFunction, private readonly code: string) {}
+  constructor(
+    private readonly schema: T,
+    private readonly references: Types.TSchema[],
+    private readonly checkFunc: CheckFunction,
+    private readonly code: string,
+  ) {}
 
   /** Returns the generated validation code used to validate this type. */
   public Code(): string {

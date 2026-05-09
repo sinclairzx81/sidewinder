@@ -55,7 +55,10 @@ export type MapFunction<T, U> = (value: T) => U
 // -------------------------------------------------------------------------
 
 export class Parser<T = unknown> {
-  constructor(private readonly parserFunction: ParserFunction<T>, private readonly error?: string) {}
+  constructor(
+    private readonly parserFunction: ParserFunction<T>,
+    private readonly error?: string,
+  ) {}
 
   public Map<U>(mapFunction: MapFunction<T, U>): Parser<U> {
     return new Parser<U>((stream) => {

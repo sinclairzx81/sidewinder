@@ -43,7 +43,7 @@ export namespace ValueConvert {
   function IsStringNumeric(value: unknown): value is string {
     return ValueGuard.IsString(value) && !isNaN(value as any) && !isNaN(parseFloat(value))
   }
-  function IsValueToString(value: unknown): value is { toString: () => string } {
+  function IsValueToString(value: unknown): value is bigint | boolean | number {
     return ValueGuard.IsBigInt(value) || ValueGuard.IsBoolean(value) || ValueGuard.IsNumber(value)
   }
   function IsValueTrue(value: unknown): value is true {

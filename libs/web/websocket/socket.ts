@@ -26,7 +26,7 @@ THE SOFTWARE.
 
 ---------------------------------------------------------------------------*/
 
-import type WS from 'ws' // note: required for build dependency check
+import type { WebSocket as BaseWebSocket, CloseEvent } from 'ws' // note: required for build dependency check
 import { Platform } from '@sidewinder/platform'
 import { Events, EventHandler, EventListener } from '@sidewinder/events'
 
@@ -34,13 +34,13 @@ export interface WebSocketOptions {
   binaryType: BinaryType
 }
 
-export type WebSocketCloseEvent = Omit<WS.CloseEvent, 'target'>
+export type WebSocketCloseEvent = Omit<CloseEvent, 'target'>
 
 /**
  * A unified client web socket that can run in both Node and Browser environments.
  */
 export class WebSocket {
-  private readonly socket: globalThis.WebSocket | WS.WebSocket
+  private readonly socket: globalThis.WebSocket | BaseWebSocket
   private readonly events: Events
   constructor(
     private readonly endpoint: string,
@@ -66,7 +66,7 @@ export class WebSocket {
       const Imported = Platform.dynamicRequire('ws')
       const WebSocket = Imported.WebSocket === undefined ? Imported : Imported.WebSocket
       // const WebSocket = Platform.dynamicRequire('ws').WebSocket
-      this.socket = new WebSocket(this.endpoint) as WS.WebSocket
+      this.socket = new WebSocket(this.endpoint) as BaseWebSocket
       this.socket.binaryType = this.options.binaryType as any
       this.socket.addEventListener('open', () => this.onOpen())
       this.socket.addEventListener('message', (event) => this.onMessage(event as any))
@@ -105,12 +105,12 @@ export class WebSocket {
   }
   public ping(data?: any, mask?: boolean) {
     if (Platform.platform() === 'browser') return
-    const socket = this.socket as WS.WebSocket
+    const socket = this.socket as BaseWebSocket
     socket.ping(data, mask)
   }
   public pong(data?: any, mask?: boolean) {
     if (Platform.platform() === 'browser') return
-    const socket = this.socket as WS.WebSocket
+    const socket = this.socket as BaseWebSocket
     socket.pong(data, mask)
   }
   public send(data: any) {

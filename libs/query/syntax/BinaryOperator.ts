@@ -58,7 +58,7 @@ export const BinaryOperators = [
   '||',
 ] as const
 
-export type BinaryOperator = typeof BinaryOperators[number]
+export type BinaryOperator = (typeof BinaryOperators)[number]
 export const Exact = (input: string) => Parse.Tuple([Parse.Literal(input)])
 export const Composite = (input: string) => Parse.Tuple(input.split('').map((char) => Parse.Literal(char)))
 

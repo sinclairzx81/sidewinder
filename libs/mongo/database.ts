@@ -33,7 +33,10 @@ import { MongoCollection } from './collection'
 /** TypeSafe database with JSON Schema validation built in */
 export class MongoDatabase<Schema extends TDatabase = TDatabase> {
   private readonly collections: Map<string, MongoCollection>
-  constructor(private readonly schema: Schema, public readonly db: Db) {
+  constructor(
+    private readonly schema: Schema,
+    public readonly db: Db,
+  ) {
     this.collections = new Map<string, MongoCollection>()
   }
 

@@ -35,7 +35,7 @@ export class JsonEncoder implements Encoder {
     this.encoder = new TextEncoder()
     this.decoder = new TextDecoder()
   }
-  public encode<T = any>(data: T): Uint8Array {
+  public encode<T = any>(data: T): Uint8Array<ArrayBuffer> {
     return this.encoder.encode(JSON.stringify(data))
   }
   public decode<T = any>(data: Uint8Array): T {

@@ -33,7 +33,10 @@ import { Format } from './format'
 import * as crypto from 'node:crypto'
 
 export class TokenEncoderTypeError extends Error {
-  constructor(public readonly errors: any[], errorText: string) {
+  constructor(
+    public readonly errors: any[],
+    errorText: string,
+  ) {
     super(`TokenEncoder failed to type check. ${errorText}`)
   }
 }
@@ -45,7 +48,11 @@ export interface TokenEncoderOptions {
 export class TokenEncoder<Claims extends TObject | TUnion<TObject[]>> {
   private readonly tokenValidator: Validator<Claims>
 
-  constructor(private readonly schema: Claims, private readonly privateKey: string, private readonly options: TokenEncoderOptions = { useEncryption: false }) {
+  constructor(
+    private readonly schema: Claims,
+    private readonly privateKey: string,
+    private readonly options: TokenEncoderOptions = { useEncryption: false },
+  ) {
     this.privateKey = Format.key(this.privateKey)
     this.tokenValidator = new Validator(this.schema)
   }

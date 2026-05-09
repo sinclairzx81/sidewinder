@@ -29,7 +29,10 @@ THE SOFTWARE.
 export type ResultMap<T, U> = (input: T) => U
 
 export class Result<T> {
-  constructor(private readonly value?: T, private readonly error?: Error) {}
+  constructor(
+    private readonly value?: T,
+    private readonly error?: Error,
+  ) {}
   /** Returns true if this result has a value. */
   public Ok(): boolean {
     return this.error === undefined

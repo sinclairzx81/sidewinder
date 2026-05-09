@@ -38,7 +38,10 @@ export class Debounce {
    * @param millisecond The maximum millisecond window for this debounce
    * @param deferred Should the debounce defer the last callback to execute once a debounce window ends
    */
-  constructor(private readonly millisecond: number, private readonly deferred: boolean = false) {
+  constructor(
+    private readonly millisecond: number,
+    private readonly deferred: boolean = false,
+  ) {
     this.callback = null
     this.waiting = false
   }

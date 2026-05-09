@@ -38,7 +38,10 @@ export class RedisDatabase<Database extends TDatabase> {
   readonly #maps: Map<string, RedisMap<any>>
   readonly #sets: Map<string, RedisSet<any>>
 
-  constructor(private readonly schema: Database, private readonly store: Store) {
+  constructor(
+    private readonly schema: Database,
+    private readonly store: Store,
+  ) {
     this.#arrays = new Map<string, RedisArray<any>>()
     this.#maps = new Map<string, RedisMap<any>>()
     this.#sets = new Map<string, RedisSet<any>>()

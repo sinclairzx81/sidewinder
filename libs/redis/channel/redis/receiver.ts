@@ -36,7 +36,11 @@ import { RedisConnect } from '../../connect'
 export class RedisReceiver<T extends TSchema> implements Receiver<Static<T>> {
   readonly #decoder: RedisDecoder<T>
   #closed: boolean
-  constructor(private readonly schema: T, private readonly channel: string, private readonly redis: Cluster | Redis) {
+  constructor(
+    private readonly schema: T,
+    private readonly channel: string,
+    private readonly redis: Cluster | Redis,
+  ) {
     this.#decoder = new RedisDecoder<T>(this.schema)
     this.#closed = false
   }

@@ -31,7 +31,10 @@ import * as Mongo from 'mongodb'
 import { matchArguments } from './arguments'
 
 export class MongoCursor<T> {
-  constructor(private readonly encoder: MongoEncoder, public readonly cursor: Mongo.FindCursor<Mongo.WithId<Mongo.Document>>) {}
+  constructor(
+    private readonly encoder: MongoEncoder,
+    public readonly cursor: Mongo.FindCursor<Mongo.WithId<Mongo.Document>>,
+  ) {}
 
   /** Asynchronous iterator for this Cursor */
   public async *[Symbol.asyncIterator]() {

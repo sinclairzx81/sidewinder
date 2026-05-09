@@ -27,6 +27,6 @@ THE SOFTWARE.
 ---------------------------------------------------------------------------*/
 
 export interface Encoder {
-  encode<T = any>(data: T): Uint8Array
+  encode<T = any>(data: T): Uint8Array<ArrayBuffer>
   decode<T = any>(data: Uint8Array): T
 }

@@ -40,7 +40,11 @@ export class RedisSet<T extends TSchema> {
   readonly #encoder: RedisEncoder<T>
   readonly #decoder: RedisDecoder<T>
 
-  constructor(private readonly schema: T, private readonly store: Store, private readonly keyspace: string) {
+  constructor(
+    private readonly schema: T,
+    private readonly store: Store,
+    private readonly keyspace: string,
+  ) {
     this.#encoder = new RedisEncoder(this.schema)
     this.#decoder = new RedisDecoder(this.schema)
   }

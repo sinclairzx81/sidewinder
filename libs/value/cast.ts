@@ -43,7 +43,10 @@ export class ValueCastReferenceTypeError extends Error {
 }
 
 export class ValueCastArrayUniqueItemsTypeError extends Error {
-  constructor(public readonly schema: Types.TSchema, public readonly value: unknown) {
+  constructor(
+    public readonly schema: Types.TSchema,
+    public readonly value: unknown,
+  ) {
     super('ValueCast: Array cast produced invalid data due to uniqueItems constraint')
   }
 }

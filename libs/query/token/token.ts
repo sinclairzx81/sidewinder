@@ -43,7 +43,10 @@ export interface Token<V extends string> {
 // --------------------------------------------------------------
 
 export class CharStream {
-  constructor(private readonly content: string, private index: number = 0) {}
+  constructor(
+    private readonly content: string,
+    private index: number = 0,
+  ) {}
 
   public IsEmpty(): boolean {
     return this.index >= this.content.length
@@ -260,7 +263,10 @@ export class TokenGenerator {
 // --------------------------------------------------------------
 
 export class TokenStream {
-  constructor(private readonly tokens: Token<string>[], private index: number = 0) {}
+  constructor(
+    private readonly tokens: Token<string>[],
+    private index: number = 0,
+  ) {}
 
   public Reset() {
     this.index = 0

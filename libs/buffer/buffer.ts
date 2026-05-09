@@ -55,7 +55,7 @@ export namespace Buffer {
   }
 
   /** Encodes the given  string to Uint8Array */
-  export function encode(input: string): Uint8Array {
+  export function encode(input: string): Uint8Array<ArrayBuffer> {
     return encoder.encode(input)
   }
 
@@ -65,7 +65,7 @@ export namespace Buffer {
   }
 
   /** Concatinates the given buffers */
-  export function concat(buffers: Uint8Array[]): Uint8Array {
+  export function concat(buffers: Uint8Array<ArrayBuffer>[]): Uint8Array<ArrayBuffer> {
     const length = buffers.reduce((acc, c) => acc + c.length, 0)
     const output = new Uint8Array(length)
     let offset = 0

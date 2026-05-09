@@ -38,7 +38,10 @@ export class MongoCollection<T extends TObject<TProperties> = TObject<TPropertie
   private readonly validate: Validator<T>
   private readonly encoder: MongoEncoder
 
-  constructor(public readonly schema: T, public readonly collection: Mongo.Collection) {
+  constructor(
+    public readonly schema: T,
+    public readonly collection: Mongo.Collection,
+  ) {
     this.validatePartial = new Validator(Type.Partial(schema))
     this.validate = new Validator(schema)
     this.encoder = new MongoEncoder(schema)

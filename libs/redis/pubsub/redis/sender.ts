@@ -37,7 +37,11 @@ export class PubSubRedisSender<T extends TSchema> implements SyncSender<Static<T
   readonly #encoder: RedisEncoder<T>
   #ended: boolean
 
-  constructor(private readonly schema: T, private readonly channel: string, private readonly redis: Cluster | Redis) {
+  constructor(
+    private readonly schema: T,
+    private readonly channel: string,
+    private readonly redis: Cluster | Redis,
+  ) {
     this.#encoder = new RedisEncoder(this.schema)
     this.#ended = false
   }

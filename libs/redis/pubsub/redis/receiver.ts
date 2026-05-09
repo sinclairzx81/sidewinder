@@ -37,7 +37,11 @@ export class PubSubRedisReceiver<T extends TSchema> implements Receiver<Static<T
   readonly #decoder: RedisDecoder<T>
   readonly #channel: Channel<unknown>
 
-  constructor(private readonly schema: T, public readonly channel: string, private readonly redis: Cluster | Redis) {
+  constructor(
+    private readonly schema: T,
+    public readonly channel: string,
+    private readonly redis: Cluster | Redis,
+  ) {
     this.#decoder = new RedisDecoder(this.schema)
     this.#channel = new Channel<unknown>()
     this.redis.subscribe(this.#encodeKey())

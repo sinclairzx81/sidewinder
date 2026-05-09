@@ -30,12 +30,11 @@ import { createServer as createHttpServer, Server, IncomingMessage } from 'http'
 import { createServer as createHttpsServer, ServerOptions } from 'https'
 import { Application, RequestHandler } from 'express'
 import { Socket } from 'net'
-import { WebSocketServer } from 'ws'
+import { WebSocketServer, WebSocket } from 'ws'
 import { HttpService } from './http/index'
 import { WebSocketService, WebService } from './rpc/index'
 import express from 'express'
 import { v4 } from 'uuid'
-import ws from 'ws'
 
 export interface AutoScalingOptions {
   /**
@@ -98,8 +97,8 @@ export class Host {
   readonly #wsserver: WebSocketServer
   readonly #application: Application
   readonly #services: Map<string, WebSocketService<any>>
-  readonly #sockets: Map<number, ws.WebSocket>
-  readonly #keepAliveInterval: NodeJS.Timer
+  readonly #sockets: Map<number, WebSocket>
+  readonly #keepAliveInterval: NodeJS.Timeout
   #socketOrdinal: number
   #socketCount: number
   #listening: boolean
@@ -107,7 +106,7 @@ export class Host {
   constructor(options: Partial<HostOptions> = {}) {
     this.#options = defaultHostOptions(options)
     this.#services = new Map<string, WebSocketService<any>>()
-    this.#sockets = new Map<number, ws.WebSocket>()
+    this.#sockets = new Map<number, WebSocket>()
     this.#application = express()
     this.#application.disable('x-powered-by')
     this.#wsserver = new WebSocketServer({ noServer: true, ...(this.#options.disableFrameCompression ? { perMessageDeflate: false } : {}) })
@@ -215,7 +214,7 @@ export class Host {
         socket.destroy()
         return
       }
-      this.#wsserver.handleUpgrade(request, socket, head, (socket: ws.WebSocket) => {
+      this.#wsserver.handleUpgrade(request, socket, head, (socket: WebSocket) => {
         socket.on('close', () => this.#decrementSocketCount())
         this.#incrementSocketCount()
         service.accept(clientId, socket)
